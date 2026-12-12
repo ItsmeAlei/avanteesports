@@ -23,12 +23,22 @@ function teamFor(m: BoardMatch, side: "home" | "away") {
 }
 
 /** PandaScore tournament names arrive as slugs (`cs-go-united21-…`); the same
- *  words, readable. `short` carries the slug there, so it is never the title. */
-function leagueTitle(league: Tournament): string {
-  return league.name
+ *  words, readable. `short` carries the slug there, so it is never the title.
+ *  When the name is only a stage word ("Playoffs"), the league it belongs to
+ *  is named by `leagueId` — shown prettified, minus its `ps-league-` prefix. */
+function prettifySlug(value: string): string {
+  return value
     .split("-")
+    .filter(Boolean)
     .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : word))
     .join(" ");
+}
+
+const STAGE_WORDS = new Set(["playoffs", "group", "play-in", "regular-season", "knockout", "quarterfinals", "semifinals", "final"]);
+
+function leagueTitle(league: Tournament): string {
+  if (!STAGE_WORDS.has(league.name.trim().toLowerCase())) return prettifySlug(league.name);
+  return prettifySlug(league.leagueId.replace(/^ps-league-/, ""));
 }
 
 function MatchCardRow({ m }: { m: BoardMatch }) {
@@ -117,7 +127,7 @@ function WireCard({ item }: { item: FeedItem }) {
           </div>
         )}
       </a>
-      <CreditLine source={item.source} publishedAt={item.publishedAt} fetchedAt={item.fetchedAt} />
+      <CreditLine source={item.source} fetchedAt={item.fetchedAt} />
       <h3 className="mt-2 line-clamp-2 text-[15px] font-medium leading-[1.375] text-bone">
         <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="transition-colors group-hover:text-bone/80">
           {item.title}
@@ -390,7 +400,7 @@ export function HubHome({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-bone">{leagueTitle(league)}</span>
                       <span className="block truncate text-[12px] text-bone/45">
-                        {league.stage ?? league.status}
+                        {league.stage ?? (STAGE_WORDS.has(league.name.trim().toLowerCase()) ? prettifySlug(league.name) : league.status)}
                       </span>
                     </span>
                   </Link>
