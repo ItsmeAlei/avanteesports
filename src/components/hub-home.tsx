@@ -22,9 +22,9 @@ function teamFor(m: BoardMatch, side: "home" | "away") {
   return getTeamOrFallback(entry.teamId, entry.name, entry.short, entry.logoUrl);
 }
 
-/** PandaScore tournament names arrive as slugs; the same words, readable. */
+/** PandaScore tournament names arrive as slugs (`cs-go-united21-…`); the same
+ *  words, readable. `short` carries the slug there, so it is never the title. */
 function leagueTitle(league: Tournament): string {
-  if (league.short && league.short !== league.name) return league.short;
   return league.name
     .split("-")
     .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : word))
@@ -126,10 +126,9 @@ function WireCard({ item }: { item: FeedItem }) {
       {item.summary && <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-bone/50">{item.summary}</p>}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <Chip>{item.category}</Chip>
-        <Chip>{item.source}</Chip>
       </div>
       <p className="mt-2 text-[11px] text-bone/40 tnum">
-        {formatRelAge(item.publishedAt)} · {item.source}
+        {formatRelAge(item.publishedAt)}
       </p>
     </article>
   );
@@ -386,7 +385,7 @@ export function HubHome({
                     className="flex min-h-[64px] min-w-0 items-center gap-3 rounded-lg border border-bone/10 bg-ink-2 px-3 py-2.5 transition-colors duration-150 hover:bg-bone/[0.04]"
                   >
                     <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded bg-bone/[0.06] text-[9px] font-bold text-bone/60" aria-hidden>
-                      {league.short.slice(0, 3).toUpperCase()}
+                      {leagueTitle(league).split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-bone">{leagueTitle(league)}</span>
