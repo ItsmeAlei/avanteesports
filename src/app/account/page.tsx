@@ -81,7 +81,7 @@ export default async function AccountPage({
     <>
       <PageHeader
         label="Account"
-        title={user ? <>Good to see you, {user.name.split(" ")[0]}.</> : <>Your feed, your titles.</>}
+        title={user ? <>Good to see you, {user.name.split(" ")[0]}.</> : <>pwned</>}
         description={
           user
             ? "Your follows, favourites and saved stories are stored against this account."
